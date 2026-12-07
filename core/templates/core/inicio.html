@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block titulo %}Início{% endblock %}
+
+{% block conteudo %}
+<section class="apresentacao">
+  <p class="sobretitulo">Projeto Integrador</p>
+  <h1>Consulta Fácil</h1>
+  <p class="apresentacao__texto">
+    Plataforma de agendamento de consultas médicas pensada para pessoas idosas,
+    com telas simples, letras grandes e navegação clara.
+  </p>
+</section>
+
+<section aria-labelledby="titulo-areas">
+  <h2 id="titulo-areas" class="titulo-secao">Telas do sistema</h2>
+
+  <div class="grade-cards">
+    <a class="card-atalho" href="{% url 'profissionais:lista' %}">
+      <span class="card-atalho__etiqueta">Área do administrador</span>
+      <h3>Gestão de Profissionais</h3>
+      <p>Cadastre, consulte, edite e ative ou desative os profissionais de saúde que atendem pelo Consulta Fácil.</p>
+      <dl class="card-atalho__numeros">
+        <div><dt>Profissionais ativos</dt><dd>{{ total_profissionais }}</dd></div>
+        <div><dt>Especialidades</dt><dd>{{ total_especialidades }}</dd></div>
+      </dl>
+      <span class="card-atalho__acao">Abrir tela <span aria-hidden="true">→</span></span>
+    </a>
+
+    <a class="card-atalho card-atalho--secundario" href="{% url 'admin:index' %}">
+      <span class="card-atalho__etiqueta">Banco de dados</span>
+      <h3>Administração do Django</h3>
+      <p>Painel padrão do Django para conferir os registros salvos nas tabelas de especialidades e profissionais.</p>
+      <span class="card-atalho__acao">Abrir painel <span aria-hidden="true">→</span></span>
+    </a>
+  </div>
+</section>
+{% endblock %}

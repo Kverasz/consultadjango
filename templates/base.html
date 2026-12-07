@@ -1,0 +1,81 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Consulta Fácil{% endblock %} | Consulta Fácil</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <script>
+    // Aplica as preferências de acessibilidade antes de desenhar a página
+    try {
+      if (localStorage.getItem("cf-fonte") === "grande") document.documentElement.classList.add("fonte-grande");
+      if (localStorage.getItem("cf-contraste") === "alto") document.documentElement.classList.add("alto-contraste");
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="topo">
+    <div class="topo__interno">
+      <a class="marca" href="{% url 'core:inicio' %}" aria-label="Consulta Fácil, página inicial">
+        <span class="marca__icone" aria-hidden="true">+</span>
+        <span class="marca__nome">Consulta Fácil</span>
+      </a>
+
+      <nav class="menu" aria-label="Menu principal">
+        {% with rota=request.resolver_match.app_name %}
+        <a href="{% url 'core:inicio' %}" class="menu__link{% if rota == 'core' %} ativo{% endif %}"{% if rota == 'core' %} aria-current="page"{% endif %}>Início</a>
+        <a href="{% url 'profissionais:lista' %}" class="menu__link{% if rota == 'profissionais' %} ativo{% endif %}"{% if rota == 'profissionais' %} aria-current="page"{% endif %}>Profissionais</a>
+        <a href="{% url 'admin:index' %}" class="menu__link">Admin Django</a>
+        {% endwith %}
+      </nav>
+
+      <div class="acessibilidade" role="group" aria-label="Acessibilidade">
+        <button type="button" class="btn-acess" data-acao="fonte" aria-pressed="false" title="Aumentar o tamanho das letras">A+</button>
+        <button type="button" class="btn-acess" data-acao="contraste" aria-pressed="false" title="Ativar alto contraste">Contraste</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo" class="conteudo">
+    {% if messages %}
+      <div class="mensagens" role="status" aria-live="polite">
+        {% for message in messages %}
+          <p class="mensagem mensagem--{{ message.tags }}">{{ message }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  <footer class="rodape">
+    <p>Consulta Fácil, agendamento de consultas pensado para pessoas idosas. Projeto Integrador, ADS, Faculdade Senac Pernambuco.</p>
+  </footer>
+
+  <script>
+    (function () {
+      var raiz = document.documentElement;
+      var opcoes = {
+        fonte: { classe: "fonte-grande", chave: "cf-fonte", valor: "grande" },
+        contraste: { classe: "alto-contraste", chave: "cf-contraste", valor: "alto" }
+      };
+      document.querySelectorAll(".btn-acess").forEach(function (botao) {
+        var opcao = opcoes[botao.dataset.acao];
+        botao.setAttribute("aria-pressed", raiz.classList.contains(opcao.classe));
+        botao.addEventListener("click", function () {
+          var ligado = raiz.classList.toggle(opcao.classe);
+          botao.setAttribute("aria-pressed", ligado);
+          try {
+            if (ligado) localStorage.setItem(opcao.chave, opcao.valor);
+            else localStorage.removeItem(opcao.chave);
+          } catch (e) {}
+        });
+      });
+    })();
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

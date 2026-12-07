@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block titulo %}Editar {{ nome_atual }}{% endblock %}
+
+{% block conteudo %}
+<nav class="trilha" aria-label="Você está em">
+  <a href="{% url 'core:inicio' %}">Início</a> <span aria-hidden="true">›</span>
+  <a href="{% url 'profissionais:lista' %}">Profissionais</a> <span aria-hidden="true">›</span>
+  <span>Editar</span>
+</nav>
+
+<header class="cabecalho-pagina">
+  <p class="sobretitulo">Área do administrador</p>
+  <h1>Editar profissional</h1>
+  <p>Cadastrado em {{ profissional.criado_em|date:"d/m/Y \à\s H:i" }}. Última alteração em {{ profissional.atualizado_em|date:"d/m/Y \à\s H:i" }}.</p>
+</header>
+
+<section class="painel painel--estreito" aria-labelledby="titulo-edicao">
+  <h2 id="titulo-edicao">{{ nome_atual }}</h2>
+  <form method="post" class="formulario" novalidate>
+    {% csrf_token %}
+    {% include "profissionais/_form.html" %}
+    <div class="formulario__acoes">
+      <button type="submit" class="botao botao--primario">Salvar alterações</button>
+      <a href="{% url 'profissionais:lista' %}" class="botao botao--link">Cancelar e voltar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

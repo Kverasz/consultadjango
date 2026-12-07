@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block titulo %}Gestão de Profissionais{% endblock %}
+
+{% block conteudo %}
+<nav class="trilha" aria-label="Você está em">
+  <a href="{% url 'core:inicio' %}">Início</a> <span aria-hidden="true">›</span> <span>Profissionais</span>
+</nav>
+
+<header class="cabecalho-pagina">
+  <p class="sobretitulo">Área do administrador</p>
+  <h1>Gestão de Profissionais</h1>
+  <p>Cadastre os profissionais de saúde que atendem pelo Consulta Fácil e acompanhe quem está disponível para agendamento.</p>
+</header>
+
+<section class="indicadores" aria-label="Resumo do cadastro">
+  <div class="indicador">
+    <span class="indicador__valor">{{ totais.total }}</span>
+    <span class="indicador__rotulo">Profissionais cadastrados</span>
+  </div>
+  <div class="indicador indicador--ok">
+    <span class="indicador__valor">{{ totais.ativos }}</span>
+    <span class="indicador__rotulo">Ativos para agendamento</span>
+  </div>
+  <div class="indicador indicador--alerta">
+    <span class="indicador__valor">{{ totais.inativos }}</span>
+    <span class="indicador__rotulo">Inativos</span>
+  </div>
+  <div class="indicador">
+    <span class="indicador__valor">{{ por_especialidade|length }}</span>
+    <span class="indicador__rotulo">Especialidades atendidas</span>
+  </div>
+</section>
+
+<div class="layout-cadastro">
+  <section class="painel" aria-labelledby="titulo-cadastro">
+    <h2 id="titulo-cadastro">Cadastrar profissional</h2>
+    <form method="post" action="{% url 'profissionais:lista' %}" class="formulario formulario--grade" novalidate>
+      {% csrf_token %}
+      {% include "profissionais/_form.html" %}
+      <button type="submit" class="botao botao--primario">Salvar cadastro</button>
+    </form>
+  </section>
+
+  <section class="painel" aria-labelledby="titulo-grafico">
+    <h2 id="titulo-grafico">Profissionais por especialidade</h2>
+    {% if por_especialidade %}
+      <ul class="barras">
+        {% for esp in por_especialidade %}
+          <li class="barras__item">
+            <span class="barras__nome">{{ esp.nome }}</span>
+            <span class="barras__trilho" aria-hidden="true">
+              <span class="barras__preenchimento" style="width: {% widthratio esp.qtd maior_qtd 100 %}%"></span>
+            </span>
+            <span class="barras__valor">{{ esp.qtd }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="texto-suave">O gráfico aparece depois do primeiro cadastro.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="painel" aria-labelledby="titulo-lista">
+  <div class="painel__topo">
+    <h2 id="titulo-lista">Profissionais cadastrados</h2>
+    <span class="contador">{{ profissionais|length }} resultado{{ profissionais|length|pluralize }}</span>
+  </div>
+
+  <form method="get" class="filtros" role="search" aria-label="Filtrar profissionais">
+    <div class="campo">
+      <label for="{{ filtro.busca.id_for_label }}">{{ filtro.busca.label }}</label>
+      {{ filtro.busca }}
+    </div>
+    <div class="campo">
+      <label for="{{ filtro.especialidade.id_for_label }}">{{ filtro.especialidade.label }}</label>
+      {{ filtro.especialidade }}
+    </div>
+    <div class="campo">
+      <label for="{{ filtro.status.id_for_label }}">{{ filtro.status.label }}</label>
+      {{ filtro.status }}
+    </div>
+    <div class="filtros__acoes">
+      <button type="submit" class="botao botao--secundario">Filtrar</button>
+      {% if filtros_ativos %}
+        <a href="{% url 'profissionais:lista' %}" class="botao botao--link">Limpar</a>
+      {% endif %}
+    </div>
+  </form>
+
+  {% if profissionais %}
+    <div class="tabela-rolagem">
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th scope="col">Profissional</th>
+            <th scope="col">CRM</th>
+            <th scope="col">Especialidade</th>
+            <th scope="col">Telefone</th>
+            <th scope="col">Situação</th>
+            <th scope="col"><span class="visualmente-oculto">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in profissionais %}
+            <tr>
+              <td data-rotulo="Profissional">
+                <strong>{{ p.nome }}</strong>
+                <span class="contato--email">{{ p.email }}</span>
+              </td>
+              <td data-rotulo="CRM" class="sem-quebra">{{ p.registro }}</td>
+              <td data-rotulo="Especialidade">{{ p.especialidade.nome }}</td>
+              <td data-rotulo="Telefone" class="sem-quebra">{{ p.telefone }}</td>
+              <td data-rotulo="Situação">
+                {% if p.ativo %}
+                  <span class="selo selo--ativo">Ativo</span>
+                {% else %}
+                  <span class="selo selo--inativo">Inativo</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="acoes">
+                <a href="{% url 'profissionais:editar' p.pk %}" class="botao botao--pequeno">Editar</a>
+                <form method="post" action="{% url 'profissionais:alternar_status' p.pk %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                  <button type="submit" class="botao botao--pequeno botao--contorno">{% if p.ativo %}Desativar{% else %}Ativar{% endif %}</button>
+                </form>
+                <form method="post" action="{% url 'profissionais:excluir' p.pk %}" class="form-excluir" data-nome="{{ p.nome }}">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                  <button type="submit" class="botao botao--pequeno botao--perigo">Excluir</button>
+                </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="vazio">
+      {% if filtros_ativos %}
+        <p><strong>Nenhum profissional encontrado com esses filtros.</strong></p>
+        <p><a href="{% url 'profissionais:lista' %}">Limpar filtros</a> para ver todos.</p>
+      {% else %}
+        <p><strong>Nenhum profissional cadastrado ainda.</strong></p>
+        <p>Use o formulário acima para fazer o primeiro cadastro.</p>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Pede confirmação antes de excluir um profissional
+  document.querySelectorAll(".form-excluir").forEach(function (form) {
+    form.addEventListener("submit", function (evento) {
+      if (!window.confirm("Excluir " + form.dataset.nome + "? Essa ação não pode ser desfeita.")) {
+        evento.preventDefault();
+      }
+    });
+  });
+</script>
+{% endblock %}

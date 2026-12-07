@@ -1,0 +1,23 @@
+{# Campos do formulário de profissional, usados no cadastro e na edição #}
+{% if form.non_field_errors %}
+  <div class="erro-geral" role="alert">{{ form.non_field_errors }}</div>
+{% endif %}
+
+{% for campo in form %}
+  {% if campo.name == "ativo" %}
+    <div class="campo campo--checkbox campo--inteiro">
+      {{ campo }}
+      <label for="{{ campo.id_for_label }}">Profissional ativo (disponível para agendamento)</label>
+    </div>
+  {% else %}
+    <div class="campo{% if campo.name == 'nome' %} campo--inteiro{% endif %}{% if campo.errors %} campo--erro{% endif %}">
+      <label for="{{ campo.id_for_label }}">{{ campo.label|capfirst }}</label>
+      {{ campo }}
+      {% if campo.errors %}
+        <p class="campo__erro" id="{{ campo.id_for_label }}-erro">{{ campo.errors|join:" " }}</p>
+      {% elif campo.help_text %}
+        <p class="campo__ajuda">{{ campo.help_text }}</p>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endfor %}
